@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дневник рыбака — Алтай</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f6f1e7;
+    color: #2f2a24;
+    margin: 0;
+    padding: 20px 16px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #2c6e8f, #3d86a8);
+    color: #fff;
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; opacity: .9; font-size: 15px; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(60, 45, 20, .08);
+  }
+  .stat .num {
+    font-size: 26px;
+    font-weight: 700;
+    color: #c17a3f;
+  }
+  .stat .label { font-size: 13px; color: #6b6257; margin-top: 4px; }
+
+  section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(60, 45, 20, .08);
+    margin-bottom: 20px;
+  }
+  h2 {
+    color: #2c6e8f;
+    font-size: 18px;
+    margin: 0 0 12px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field { display: flex; flex-direction: column; }
+  .field.wide { grid-column: span 2; }
+  label { font-size: 13px; color: #6b6257; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d9cfbf;
+    border-radius: 8px;
+    font: inherit;
+    background: #fffdfa;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #2c6e8f;
+    box-shadow: 0 0 0 3px rgba(44, 110, 143, .15);
+  }
+  textarea { resize: vertical; min-height: 60px; }
+
+  .form-error { color: #b3452e; font-size: 13px; margin: 8px 0 0; min-height: 16px; }
+  .hidden { display: none; }
+
+  .btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 15px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(60, 45, 20, .15); }
+  .btn-primary { background: #c17a3f; color: #fff; }
+  .btn-ghost { background: transparent; border: 1px solid #c17a3f; color: #c17a3f; }
+  .btn-sm { padding: 5px 10px; font-size: 13px; }
+  .btn-danger { background: transparent; border: 1px solid #b3452e; color: #b3452e; }
+
+  .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }
+  .toolbar input { flex: 1; }
+  .toolbar select { width: auto; }
+
+  .record {
+    border-left: 4px solid #c17a3f;
+    background: #fbf8f2;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .record h3 { margin: 0 0 4px; color: #2c6e8f; font-size: 16px; }
+  .meta { font-size: 13px; color: #6b6257; }
+  .notes { margin-top: 6px; font-size: 14px; }
+  .record-actions { margin-top: 8px; display: flex; gap: 8px; }
+
+  .empty {
+    text-align: center;
+    color: #6b6257;
+    padding: 20px 0;
+    font-size: 15px;
+  }
+
+  footer {
+    text-align: center;
+    color: #6b6257;
+    font-size: 13px;
+    padding: 10px 0 30px;
+  }
+
+  @media (max-width: 700px) {
+    .stats { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .field.wide { grid-column: span 1; }
+    .toolbar { flex-direction: column; }
+    .toolbar select { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>🎣 Дневник рыбака — Алтай</h1>
+    <p>Записывайте выезды, трофеи и наблюдения — всё сохраняется прямо в браузере.</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="num" id="statRecords">0</div>
+      <div class="label">Записей в дневнике</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="statFish">0</div>
+      <div class="label">Дней с уловом</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="statBest">—</div>
+      <div class="label">Лучший трофей</div>
+    </div>
+  </div>
+
+  <section>
+    <h2 id="formTitle">Новая запись</h2>
+    <form id="recordForm" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="place">Место вылова *</label>
+          <input type="text" id="place" placeholder="Например: Катунь, Чемал">
+        </div>
+        <div class="field">
+          <label for="date">Дата</label>
+          <input type="date" id="date">
+        </div>
+        <div class="field">
+          <label for="fish">Рыба</label>
+          <input type="text" id="fish" placeholder="Хариус, таймень, щука…">
+        </div>
+        <div class="field">
+          <label for="weight">Вес трофея, кг</label>
+          <input type="number" id="weight" step="0.1" min="0" placeholder="1.2">
+        </div>
+        <div class="field wide">
+          <label for="notes">Заметки</label>
+          <textarea id="notes" placeholder="Погода, снасть, что клевало…"></textarea>
+        </div>
+        <div class="field wide" style="flex-direction: row; gap: 10px;">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Добавить запись</button>
+          <button type="button" class="btn btn-ghost hidden" id="cancelBtn">Отменить правку</button>
+        </div>
+      </div>
+      <p class="form-error" id="formError"></p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Мои записи</h2>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Поиск по месту, рыбе или заметке…">
+      <select id="sort">
+        <option value="dateDesc">Сначала новые</option>
+        <option value="dateAsc">Сначала старые</option>
+        <option value="weightDesc">По весу трофея</option>
+        <option value="placeAsc">По месту (А–Я)</option>
+      </select>
+    </div>
+    <div id="recordsList"></div>
+    <p class="empty" id="emptyMsg">Записей пока нет. Добавьте первую — например, про утро на Катуни!</p>
+  </section>
+
+  <section>
+    <button type="button" class="btn btn-danger btn-sm" id="clearBtn">Очистить все данные</button>
+  </section>
+
+  <footer>Дневник рыбака · учебный проект · данные хранятся локально в вашем браузере</footer>
+
+</div>
+
+<script>
+'use strict';
+
+const KEY = 'altaiFishingDiary';
+let records = [];
+let editId = null;
+
+const form = document.getElementById('recordForm');
+const placeInput = document.getElementById('place');
+const dateInput = document.getElementById('date');
+const fishInput = document.getElementById('fish');
+const weightInput = document.getElementById('weight');
+const notesInput = document.getElementById('notes');
+const submitBtn = document.getElementById('submitBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+const formError = document.getElementById('formError');
+const formTitle = document.getElementById('formTitle');
+const searchInput = document.getElementById('search');
+const sortSelect = document.getElementById('sort');
+const listEl = document.getElementById('recordsList');
+const emptyEl = document.getElementById('emptyMsg');
+const clearBtn = document.getElementById('clearBtn');
+const statRecords = document.getElementById('statRecords');
+const statFish = document.getElementById('statFish');
+const statBest = document.getElementById('statBest');
+
+function pluralFish(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'рыба';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'рыбы';
+  return 'рыб';
+}
+
+function formatDate(iso) {
+  if (!iso) return 'дата не указана';
+  const parts = iso.split('-');
+  return parts[2] + '.' + parts[1] + '.' + parts[0];
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function saveRecords() {
+  localStorage.setItem(KEY, JSON.stringify(records));
+}
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      records = JSON.parse(raw);
+    } else {
+      records = [{
+        id: 1,
+        place: 'Катунь, Чемал',
+        date: '2026-07-12',
+        fish: 'Хариус',
+        weight: 1.2,
+        notes: 'Утренний выход, блесна-вертушка, вода низкая.'
+      }];
+      saveRecords();
+    }
+  } catch (e) {
+    records = [];
+  }
+}
+
+function updateStats() {
+  statRecords.textContent = records.length;
+
+  let fishCount = 0;
+  let bestWeight = 0;
+  for (const r of records) {
+    if (r.fish && r.fish.trim() !== '') fishCount++;
+    const w = Number(r.weight) || 0;
+    if (w > 0 && w > bestWeight) bestWeight = w;
+  }
+  statFish.textContent = fishCount;
+  statBest.textContent = bestWeight === 0 ? '—' : bestWeight + ' кг';
+}
+
+function renderList() {
+  const query = searchInput.value.trim().toLowerCase();
+  const mode = sortSelect.value;
+
+  let shown = records.filter(function (r) {
+    if (!query) return true;
+    const haystack = (r.place + ' ' + (r.fish || '') + ' ' + (r.notes || '')).toLowerCase();
+    return haystack.includes(query);
+  });
+
+  shown.sort(function (a, b) {
+    if (mode === 'dateAsc') return (a.date || '').localeCompare(b.date || '');
+    if (mode === 'weightDesc') return (Number(b.weight) || 0) - (Number(a.weight) || 0);
+    if (mode === 'placeAsc') return a.place.localeCompare(b.place, 'ru');
+    return (b.date || '').localeCompare(a.date || '');
+  });
+
+  listEl.innerHTML = '';
+
+  if (shown.length === 0) {
+    emptyEl.textContent = query
+      ? 'Ничего не найдено. Попробуйте другой запрос.'
+      : 'Записей пока нет. Добавьте первую — например, про утро на Катуни!';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+
+  shown.forEach(function (r) {
+    const card = document.createElement('div');
+    card.className = 'record';
+    card.dataset.id = r.id;
+
+    let html = '<h3>' + escapeHtml(r.place) + '</h3>';
+    html += '<div class="meta">' + formatDate(r.date);
+    if (r.fish) html += ' · ' + escapeHtml(r.fish);
+    if (r.weight) html += ' · ' + r.weight + ' кг';
+    html += '</div>';
+    if (r.notes) html += '<div class="notes">' + escapeHtml(r.notes) + '</div>';
+    html += '<div class="record-actions">'
+         +  '<button type="button" class="btn btn-ghost btn-sm edit-btn">Редактировать</button>'
+         +  '<button type="button" class="btn btn-danger btn-sm del-btn">Удалить</button>'
+         +  '</div>';
+
+    card.innerHTML = html;
+    listEl.appendChild(card);
+  });
+}
+
+function resetForm() {
+  form.reset();
+  editId = null;
+  submitBtn.textContent = 'Добавить запись';
+  formTitle.textContent = 'Новая запись';
+  cancelBtn.classList.add('hidden');
+  formError.textContent = '';
+  dateInput.valueAsDate = new Date();
+}
+
+function startEdit(id) {
+  const rec = records.find(function (r) { return r.id === id; });
+  if (!rec) return;
+
+  editId = id;
+  placeInput.value = rec.place;
+  dateInput.value = rec.date || '';
+  fishInput.value = rec.fish || '';
+  weightInput.value = rec.weight || '';
+  notesInput.value = rec.notes || '';
+
+  submitBtn.textContent = 'Сохранить правку';
+  formTitle.textContent = 'Редактирование записи';
+  cancelBtn.classList.remove('hidden');
+  updateStats();
+  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+
+  const place = placeInput.value.trim();
+  if (!place) {
+    formError.textContent = 'Укажите место вылова — без него запись не сохранить.';
+    return;
+  }
+  formError.textContent = '';
+
+  const recordData = {
+    place: place,
+    date: dateInput.value,
+    fish: fishInput.value.trim(),
+    weight: weightInput.value ? Number(weightInput.value) : null,
+    notes: notesInput.value.trim()
+  };
+
+  if (editId !== null) {
+    const rec = records.find(function (r) { return r.id === editId; });
+    if (rec) {
+      rec.place = recordData.place;
+      rec.date = recordData.date;
+      rec.fish = recordData.fish;
+      rec.weight = recordData.weight;
+      rec.notes = recordData.notes;
+    }
+  } else {
+    const newId = records.length ? Math.max.apply(null, records.map(function (r) { return r.id; })) + 1 : 1;
+    recordData.id = newId;
+    records.push(recordData);
+  }
+
+  saveRecords();
+  updateStats();
+  renderList();
+  resetForm();
+});
+
+cancelBtn.addEventListener('click', function () {
+  resetForm();
+});
+
+listEl.addEventListener('click', function (e) {
+  const card = e.target.closest('.record');
+  if (!card) return;
+  const id = Number(card.dataset.id);
+
+  if (e.target.classList.contains('edit-btn')) {
+    startEdit(id);
+  }
+
+  if (e.target.classList.contains('del-btn')) {
+    if (confirm('Удалить эту запись?')) {
+      records = records.filter(function (r) { return r.id !== id; });
+      saveRecords();
+      updateStats();
+      renderList();
+    }
+  }
+});
+
+searchInput.addEventListener('input', renderList);
+sortSelect.addEventListener('change', renderList);
+
+clearBtn.addEventListener('click', function () {
+  if (!confirm('Удалить ВСЕ записи из дневника?')) return;
+  if (!confirm('Точно уверены? Действие необратимо.')) return;
+  localStorage.removeItem(KEY);
+  records = [];
+  updateStats();
+  renderList();
+});
+
+loadRecords();
+updateStats();
+renderList();
+resetForm();
+</script>
+</body>
+</html>
